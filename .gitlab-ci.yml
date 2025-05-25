@@ -15,7 +15,7 @@ run_tests:
   script:
     - make test
 
-#buildstage
+
 build_image:
   stage: build
   image: docker:20.10.16
