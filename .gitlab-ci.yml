@@ -2,6 +2,10 @@ variables:
   IMAGE_NAME: kjs0508/demo-app
   IMAGE_TAG: python-app-1.0
 
+stages:
+  - test
+  - build
+  
 run_tests:
   stage: test
   image: python:3.9-slim-buster
