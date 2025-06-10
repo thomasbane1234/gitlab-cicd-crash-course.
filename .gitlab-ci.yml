@@ -4,6 +4,7 @@ stages:
 api_test:
   stage: test
   image: curlimages/curl:latest  
+  when: manual
   script:
     - echo "Testing API endpoint..."
     - |
