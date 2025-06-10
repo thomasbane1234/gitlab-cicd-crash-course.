@@ -6,9 +6,7 @@ stages:
   - test
 
 run_tests:
-  stage: test
-  tags:
-    - windows 
+  stage: test 
   script:
     - choco install make -y  
     - make test
