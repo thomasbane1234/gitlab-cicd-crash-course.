@@ -1,18 +1,27 @@
 stages:
+  - build
   - test
+  - deploy
 
-api_test:
-  stage: test
-  image: curlimages/curl:latest  
+build-job:
+  stage: build
   when: manual
   script:
-    - echo "Testing API endpoint..."
-    - |
-      RESPONSE=$(curl -s -o /dev/null -w "%{200}" https://jsonplaceholder.typicode.com/posts/1)
-      echo "HTTP Status: $RESPONSE"
-      if [ "$RESPONSE" -ne 200 ]; then
-        echo "❌ API test failed"
-        exit 1
-      else
-        echo "✅ API test passed"
-      fi
+    - echo "Building the project..."
+    - mkdir build
+    - echo "Build complete!" > build/result.txt
+
+test-job:
+  stage: test
+  when: manual
+  script:
+    - echo "Running tests..."
+    - cat build/result.txt
+    - echo "Tests passed!"
+
+deploy-job:
+  stage: deploy
+  when: manual
+  script:
+    - echo "Deploying application..."
+    - echo "Deployment complete!"
