@@ -1,17 +1,16 @@
 variables:
-  IMAGE_NAME: shrini04/first-docker-image
-  IMAGE_TAG: latest
+  IMAGE_NAME: nanajanashia/demo-app
+  IMAGE_TAG: python-app-1.0
 
 stages:
   - test
 
 run_tests:
-  stage: test 
+  stage: test
+  image: python:3.9-slim
+  before_script:
+    - apt-get update && apt-get install -y make
   script:
-    - choco install make -y  
     - make test
-
-
-
 
 
