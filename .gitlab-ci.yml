@@ -1,6 +1,6 @@
 variables:
-  IMAGE_NAME: nanajanashia/demo-app
-  IMAGE_TAG: python-app-1.0
+  IMAGE_NAME: shrini04/first-docker-image
+  IMAGE_TAG: latest
 
 stages:
   - test
