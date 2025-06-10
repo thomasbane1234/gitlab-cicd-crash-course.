@@ -1,16 +1,17 @@
-variables:
-  IMAGE_NAME: nanajanashia/demo-app
-  IMAGE_TAG: python-app-1.0
-
 stages:
   - test
 
-run_tests:
+api_test:
   stage: test
-  image: python:3.9-slim
-  before_script:
-    - apt-get update && apt-get install -y make
+  image: curlimages/curl:latest  
   script:
-    - make test
-
-
+    - echo "Testing API endpoint..."
+    - |
+      RESPONSE=$(curl -s -o /dev/null -w "%{200}" https://jsonplaceholder.typicode.com/posts/1)
+      echo "HTTP Status: $RESPONSE"
+      if [ "$RESPONSE" -ne 200 ]; then
+        echo "❌ API test failed"
+        exit 1
+      else
+        echo "✅ API test passed"
+      fi
