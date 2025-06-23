@@ -3,26 +3,48 @@ stages:
   - test
   - deploy
 
-build-job:
+# Global variables available to all jobs
+variables:
+  GLOBAL_MESSAGE: "This is a global variable available to all stages"
+
+# Build stage
+build_job:
   stage: build
-  when: manual
-  script:
-    - echo "Building version $BUILD_VERSION"
-    - echo "Build complete!"
   variables:
     BUILD_VERSION: "1.0.0"
+    BUILD_ENV: "development"
+  script:
+    - echo "Starting build stage..."
+    - echo "Global message: $GLOBAL_MESSAGE"
+    - echo "Building version $BUILD_VERSION in $BUILD_ENV environment"
+    - echo "Build stage completed successfully"
+  tags:
+    - docker
 
-test-job:
+# Test stage
+test_job:
   stage: test
-  when: manual
+  variables:
+    TEST_THREADS: "4"
+    TEST_TIMEOUT: "30s"
   script:
-    - echo "Tests passed!"
+    - echo "Starting test stage..."
+    - echo "Global message: $GLOBAL_MESSAGE"
+    - echo "Running tests with $TEST_THREADS threads and timeout of $TEST_TIMEOUT"
+    - echo "Test stage completed successfully"
+  tags:
+    - docker
 
-deploy-job:
+# Deploy stage
+deploy_job:
   stage: deploy
-  when: manual
-  script:
-    - echo "Deploying to $DEPLOY_TARGET"
-    - echo "Deployment complete!"
   variables:
     DEPLOY_TARGET: "staging"
+    DEPLOY_USER: "gitlab-ci"
+  script:
+    - echo "Starting deployment stage..."
+    - echo "Global message: $GLOBAL_MESSAGE"
+    - echo "Deploying to $DEPLOY_TARGET environment as user $DEPLOY_USER"
+    - echo "Deployment stage completed successfully"
+  tags:
+    - docker
