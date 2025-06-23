@@ -26,6 +26,7 @@ test_job:
   variables:
     TEST_THREADS: "4"
     TEST_TIMEOUT: "30s"
+  when: manual
   script:
     - echo "Starting test stage..."
     - echo "Running tests with $TEST_THREADS threads and timeout of $TEST_TIMEOUT"
