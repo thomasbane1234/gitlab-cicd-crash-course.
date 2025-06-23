@@ -18,8 +18,7 @@ build_job:
     - echo "Starting build stage..."
     - echo "Building version $BUILD_VERSION in $BUILD_ENV environment"
     - echo "Build stage completed successfully"
-  tags:
-    - docker
+  
 
 # Test stage
 test_job:
@@ -32,8 +31,7 @@ test_job:
     - echo "Starting test stage..."
     - echo "Running tests with $TEST_THREADS threads and timeout of $TEST_TIMEOUT"
     - echo "Test stage completed successfully"
-  tags:
-    - docker
+  
 
 # Deploy stage
 deploy_job:
@@ -46,5 +44,4 @@ deploy_job:
     - echo "Starting deployment stage..."
     - echo "Deploying to $DEPLOY_TARGET environment as user $DEPLOY_USER"
     - echo "Deployment stage completed successfully"
-  tags:
-    - docker
+  
