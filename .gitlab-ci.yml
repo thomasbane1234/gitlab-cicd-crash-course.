@@ -15,7 +15,6 @@ build_job:
     BUILD_ENV: "development"
   script:
     - echo "Starting build stage..."
-    - echo "Global message: $GLOBAL_MESSAGE"
     - echo "Building version $BUILD_VERSION in $BUILD_ENV environment"
     - echo "Build stage completed successfully"
   tags:
@@ -29,7 +28,6 @@ test_job:
     TEST_TIMEOUT: "30s"
   script:
     - echo "Starting test stage..."
-    - echo "Global message: $GLOBAL_MESSAGE"
     - echo "Running tests with $TEST_THREADS threads and timeout of $TEST_TIMEOUT"
     - echo "Test stage completed successfully"
   tags:
@@ -43,7 +41,6 @@ deploy_job:
     DEPLOY_USER: "gitlab-ci"
   script:
     - echo "Starting deployment stage..."
-    - echo "Global message: $GLOBAL_MESSAGE"
     - echo "Deploying to $DEPLOY_TARGET environment as user $DEPLOY_USER"
     - echo "Deployment stage completed successfully"
   tags:
