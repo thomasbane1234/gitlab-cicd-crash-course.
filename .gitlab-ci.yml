@@ -11,9 +11,14 @@ variables:
 build_job:
   stage: build
   when: manual
-  
+  variables:
+    jobVariables:
+      BUILD_VERSION
+      BUILD_ENV
+
   script:
     - echo "Starting build stage..."
+    - echo "This is a global variable $GLOBAL_MESSAGE"
     - echo "Building version $BUILD_VERSION in $BUILD_ENV environment"
     - echo "Build stage completed successfully"
   
