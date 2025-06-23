@@ -13,8 +13,8 @@ build_job:
   when: manual
   variables:
     jobVariables:
-      BUILD_VERSION
-      BUILD_ENV
+      -$BUILD_VERSION
+      -$BUILD_ENV
 
   script:
     - echo "Starting build stage..."
