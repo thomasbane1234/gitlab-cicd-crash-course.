@@ -10,6 +10,7 @@ variables:
 # Build stage
 build_job:
   stage: build
+  when: manual
   variables:
     BUILD_VERSION: "1.0.0"
     BUILD_ENV: "development"
@@ -37,6 +38,7 @@ test_job:
 # Deploy stage
 deploy_job:
   stage: deploy
+  when: manual
   variables:
     DEPLOY_TARGET: "staging"
     DEPLOY_USER: "gitlab-ci"
