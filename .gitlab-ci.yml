@@ -11,9 +11,6 @@ variables:
 build_job:
   stage: build
   when: manual
-  variables:
-    BUILD_VERSION: "1.0.0"
-    BUILD_ENV: "development"
   script:
     - echo "Starting build stage..."
     - echo "Building version $BUILD_VERSION in $BUILD_ENV environment"
