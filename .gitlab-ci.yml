@@ -28,7 +28,7 @@ build_job:
 test_job:
   stage: test
   variables:
-    TEST_THREADS: "4"
+    TEST_THREADS: "3"
   when: manual
   script:
     - echo "Starting test stage..."
