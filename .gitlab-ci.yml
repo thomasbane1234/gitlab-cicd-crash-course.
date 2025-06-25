@@ -37,7 +37,7 @@ test_job:
     - echo "Test stage completed successfully"
   
 
-# Deploy stage
+
 deploy_job:
   stage: deploy
   when: manual
