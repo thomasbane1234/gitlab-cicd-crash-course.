@@ -1,0 +1,6 @@
+run_tests: #Job name
+    image: python:3.9-slim-buster
+    before_script: #commands that should run before "script" command
+        - apt-get update && apt-get install make # Always update package information before actually installing a tool . So, you don't install outdated software
+    script: #what should job actually do
+        - make test
