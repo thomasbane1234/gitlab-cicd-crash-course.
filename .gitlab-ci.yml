@@ -34,6 +34,7 @@ test_job:
     - echo "Starting test stage..."
     - echo "Running tests with $TEST_THREADS threads"
     - echo "Test stage completed successfully"
+    - exit 1
   
 
 
