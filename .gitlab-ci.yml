@@ -24,7 +24,7 @@ build_job:
     - echo "Build stage completed successfully"
   
 
-
+#my comment 
 test_job:
   stage: test
   variables:
