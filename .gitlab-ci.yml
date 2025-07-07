@@ -3,6 +3,7 @@ stages:
   - test
   - deploy
 
+
 # Global variables available to all jobs
 variables:
   GLOBAL_MESSAGE: "This is a global variable available to all stages and all jobs !"
@@ -21,7 +22,7 @@ build_job:
     - echo "Starting a build stage..."
     - echo "This is a global variable $GLOBAL_MESSAGE"
     - echo "Building version $BUILD_VERSION in $BUILD_ENV environment by $BUILD_USER"
-    - echo "Build stage completed successfully"
+    - echo "Build stage completed successfully from source1"
   
 
 #my comment for new branch 2
