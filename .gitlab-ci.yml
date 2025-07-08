@@ -6,7 +6,7 @@ stages:
 
 # Global variables available to all jobs
 variables:
-  GLOBAL_MESSAGE: "This is a global variable available to all stages and all jobs from test branch 2 !"
+  GLOBAL_MESSAGE: "This is a global variable available to all stages and all jobs from test 2 !"
 
 # Build stage
 build_job:
