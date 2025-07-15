@@ -1,41 +1,52 @@
-variables:
-  IMAGE_NAME: nanajanashia/demo-app
-  IMAGE_TAG: python-app-1.0
-
 stages:
-  - test
   - build
+  - test
   - deploy
 
-run_tests:
-  stage: test
-  image: python:3.9-slim-buster
-  before_script:
-    - apt-get update && apt-get install make
-  script:
-    - make test
 
+# Global variables available to all jobs
+variables:
+  GLOBAL_MESSAGE: "This is a global variable available to all stages and all jobs from test 2 !"
 
-build_image:
+# Build stage
+build_job:
   stage: build
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
+  when: manual
   variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-  before_script:
-    - docker login -u $REGISTRY_USER -p $REGISTRY_PASS
+    jobVariables:
+      -$BUILD_VERSION
+      -$BUILD_ENV
+      -$BUILD_USER
+
   script:
-    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - docker push $IMAGE_NAME:$IMAGE_TAG
+    - echo "Starting a build stage..."
+    - echo "This is a global variable $GLOBAL_MESSAGE"
+    - echo "Building version $BUILD_VERSION in $BUILD_ENV environment by $BUILD_USER"
+    - echo "Build stage completed successfully from source1"
+  
+
+#my comment for new branch 2
+test_job:
+  stage: test
+  variables:
+    TEST_THREADS: "3"
+  when: manual
+  script:
+    - echo "Starting test stage..."
+    - echo "Running tests with $TEST_THREADS threads"
+    - echo "Test stage completed successfully"
+    - exit 1
+  
 
 
-deploy:
+deploy_job:
   stage: deploy
-  before_script:
-    - chmod 400 $SSH_KEY
+  when: manual
+  variables:
+    DEPLOY_TARGET: "staging"
+    DEPLOY_USER: "gitlab-ci"
   script:
-    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY root@161.35.223.117 "
-        docker login -u $REGISTRY_USER -p $REGISTRY_PASS &&
-        docker ps -aq | xargs docker stop | xargs docker rm &&
-        docker run -d -p 5000:5000 $IMAGE_NAME:$IMAGE_TAG"
+    - echo "Starting deployment stage..."
+    - echo "Deploying to $DEPLOY_TARGET environment as user $DEPLOY_USER"
+    - echo "Deployment stage completed successfully"
+  
