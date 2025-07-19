@@ -1,0 +1,8 @@
+run_tests:
+  image: python:3.9-slim-buster
+  before_script:
+    - apt-get update
+    - apt-get install -y make gcc build-essential
+    - pip install -r requirements.txt  # ако има
+  script:
+    - make test
