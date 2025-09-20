@@ -1,6 +1,7 @@
 run_tests:
-    image: python:3.9-slim-buster
+    image: python:3.9-slim-bullseye
+
     before_script:
         - apt-get update && apt-get install make
     script:
-        - make test 
+        - make test
