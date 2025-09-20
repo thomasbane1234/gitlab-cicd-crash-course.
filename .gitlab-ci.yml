@@ -2,7 +2,12 @@ variables:
     IMAGE_NAME: gaetanharle/privee_docker_hub
     IMAGE_TAG: python-app-1.0
 
+stages:
+    - test
+    - build
+
 run_tests:
+    stage: test
     image: python:3.9-slim-bullseye
 
     before_script:
@@ -11,6 +16,7 @@ run_tests:
         - make test
 
 build_image:
+    stage: build
     image: docker:28.0.4
     services: 
         - docker:28.0.4-dind
