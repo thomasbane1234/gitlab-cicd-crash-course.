@@ -26,21 +26,17 @@ lint: venv  ## 🔎 Lint & format, will not fix but sets exit code on error
 	&& flake8 src/app/ && flake8 src/run.py
 
 lint-fix: venv  ## 📜 Lint & format, will try to fix errors and modify code
-lint-fix: venv  ## Lint & format, will try to fix errors and modify code
 	. $(SRC_DIR)/.venv/bin/activate \
 	&& black $(SRC_DIR)
 
 image:  ## 🔨 Build container image from Dockerfile 
-image:  ## Build container image from Dockerfile 
 	docker build . --file build/Dockerfile \
 	--tag $(IMAGE_REG)/$(IMAGE_REPO):$(IMAGE_TAG)
 
 push:  ## 📤 Push container image to registry 
-push:  ##  Push container image to registry 
 	docker push $(IMAGE_REG)/$(IMAGE_REPO):$(IMAGE_TAG)
 
 run: venv  ## 🏃 Run the server locally using Python & Flask
-run: venv  ## Run the server locally using Python & Flask
 	. $(SRC_DIR)/.venv/bin/activate \
 	&& python src/run.py
 
@@ -57,17 +53,33 @@ undeploy:  ## 💀 Remove from Azure
 	az group delete -n $(AZURE_RES_GROUP) -o table --no-wait
 
 test: venv  ## 🎯 Unit tests for Flask app
-test: venv  ## Unit tests for Flask app
 	. $(SRC_DIR)/.venv/bin/activate \
 	&& pytest -v
 
 test-report: venv  ## 🎯 Unit tests for Flask app (with report output)
-test-report: venv  ## Unit tests for Flask app (with report output)
 	. $(SRC_DIR)/.venv/bin/activate \
 	&& pytest -v --junitxml=test-results.xml
 
 test-api: .EXPORT_ALL_VARIABLES  ## 🚦 Run integration API tests, server must be running 
-test-api: .EXPORT_ALL_VARIABLES  ## Run integration API tests, server must be running 
 	cd tests \
 	&& npm install newman \
 	&& ./node_modules/.bin/newman run ./postman_collection.json --env-var apphost=$(TEST_HOST)
+
+clean:  ## 🧹 Clean up project
+	rm -rf $(SRC_DIR)/.venv
+	rm -rf tests/node_modules
+	rm -rf tests/package*
+	rm -rf test-results.xml
+	rm -rf $(SRC_DIR)/app/__pycache__
+	rm -rf $(SRC_DIR)/app/tests/__pycache__
+	rm -rf .pytest_cache
+	rm -rf $(SRC_DIR)/.pytest_cache
+
+# ============================================================================
+
+venv: $(SRC_DIR)/.venv/touchfile
+
+$(SRC_DIR)/.venv/touchfile: $(SRC_DIR)/requirements.txt
+	python3 -m venv $(SRC_DIR)/.venv
+	. $(SRC_DIR)/.venv/bin/activate; pip install -Ur $(SRC_DIR)/requirements.txt
+	touch $(SRC_DIR)/.venv/touchfile
