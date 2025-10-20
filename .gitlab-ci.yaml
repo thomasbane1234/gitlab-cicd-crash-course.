@@ -1,0 +1,8 @@
+run-tests:
+    image: python:3.9-slim
+    before-script:
+        - apt-get update && apt-get install make
+    script:
+        - make test
+
+
