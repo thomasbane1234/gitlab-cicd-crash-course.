@@ -1,32 +1,31 @@
 # .gitlab-ci.yml
-
 stages:
   - setup
   - test
-  - build
 
 variables:
   VENV_PATH: ".venv"
-  IMAGE_NAME: "sureshangari/sureshdemo"
-  IMAGE_TAG: "python-app-1.0"
 
 image: python:3.9-slim-bookworm
 
 before_script:
-  # Install dependencies for venv and build tools
+  # Install base dependencies
   - apt-get update && apt-get install -y python3-venv make git
-  # Create a virtual environment
+  # Create virtual environment
   - python3 -m venv $VENV_PATH
   - source $VENV_PATH/bin/activate
-  # Upgrade pip
+  # Upgrade pip and clear cache to avoid old packages
   - python -m pip install --upgrade pip
+  - pip cache purge
 
 setup:
   stage: setup
   script:
-    # Install Flask + Werkzeug compatible versions
-    - pip install Flask==1.1.4 Werkzeug==1.0.1
-    # Install other dependencies if needed
+    # Explicitly remove any conflicting packages first
+    - pip uninstall -y Flask Werkzeug || true
+    # Install exact versions that are 100% compatible
+    - pip install "Flask==1.1.2" "Werkzeug==1.0.1"
+    # Optionally install others (safe)
     - pip install -r requirements.txt || true
     - pip show Flask
     - pip show Werkzeug
@@ -43,17 +42,4 @@ test:
     - source $VENV_PATH/bin/activate
     - pip show Flask
     - pip show Werkzeug
-    - make test  # or pytest if you prefer
-
-build_image:
-  stage: build
-  image: docker:27.1.1-cli
-  services:
-    - docker:27.1.1-dind
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-  before_script:
-    - docker login -u "$REGISTRY_USER" -p "$REGISTRY_PASS"
-  script:
-    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - docker push $IMAGE_NAME:$IMAGE_TAG
+    - make test  # or pytest if preferred
