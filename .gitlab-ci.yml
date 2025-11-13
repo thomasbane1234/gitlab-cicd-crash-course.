@@ -9,18 +9,22 @@ variables:
 image: python:3.9-slim-bookworm
 
 before_script:
-  # Only install system dependencies
+  # Install system dependencies
   - apt-get update
   - apt-get install -y python3-venv make git
+  # Create virtual environment
   - python3 -m venv $VENV_PATH
+  # Upgrade pip without activating
   - $VENV_PATH/bin/pip install --upgrade pip
 
 setup:
   stage: setup
   script:
-    # Activate virtual environment for this job
+    # Activate virtual environment
     - source $VENV_PATH/bin/activate
-    - if [ -f requirements.txt ]; then pip install -r requirements.txt; else echo "requirements.txt not found"; exit 1; fi
+    # Install dependencies from src/requirements.txt
+    - if [ -f src/requirements.txt ]; then pip install -r src/requirements.txt; else echo "requirements.txt not found"; exit 1; fi
+    # Verify installation
     - python -c "import flask, werkzeug, jinja2; print('✅ Flask:', flask.__version__, '| Werkzeug:', werkzeug.__version__, '| Jinja2:', jinja2.__version__)"
   artifacts:
     paths:
