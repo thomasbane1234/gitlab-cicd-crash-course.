@@ -1,0 +1,20 @@
+image: python:3.9-slim-bookworm
+
+stages:
+  - test
+
+test:
+  stage: test
+  before_script:
+    - apt-get update && apt-get install -y make git
+    - python -m venv .venv
+    - . .venv/bin/activate
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - make test
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - .venv/
+      - ~/.cache/pip/
