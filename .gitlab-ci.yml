@@ -10,6 +10,8 @@ test:
     - python -m venv .venv
     - . .venv/bin/activate
     - pip install --upgrade pip
+    - source src/.venv/bin/activate
+    - pip install --force-reinstall "werkzeug==2.0.3"
   
   script:
     - make test
