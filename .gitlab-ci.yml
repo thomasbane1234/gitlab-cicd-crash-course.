@@ -1,21 +1,30 @@
-image: python:3.9-slim-bookworm
-
+# .gitlab-ci.yml
 stages:
+  - setup
   - test
+
+variables:
+  VENV_PATH: ".venv"
+
+before_script:
+  # Use Python 3.9
+  - python3 -m venv $VENV_PATH
+  - source $VENV_PATH/bin/activate
+  - python -m pip install --upgrade pip
+
+setup:
+  stage: setup
+  script:
+    # Install pinned dependencies
+    - pip install Flask==1.1.4 Werkzeug==2.0.3
+    # If you have a requirements.txt, you can also do:
+    # - pip install -r requirements.txt
+  artifacts:
+    paths:
+      - $VENV_PATH/
 
 test:
   stage: test
-  before_script:
-    - apt-get update && apt-get install -y make git
-    - python -m venv .venv
-    - . .venv/bin/activate
-    - pip install --upgrade pip
-    - pip install --force-reinstall "werkzeug==2.0.3"
-  
   script:
-    - make test
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - .venv/
-      - ~/.cache/pip/
+    - source $VENV_PATH/bin/activate
+    - make test  # or pytest, or your test command
