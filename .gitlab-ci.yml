@@ -9,37 +9,26 @@ variables:
 image: python:3.9-slim-bookworm
 
 before_script:
-  # Install base dependencies
+  # Install OS dependencies for venv, make, git
   - apt-get update && apt-get install -y python3-venv make git
   # Create virtual environment
   - python3 -m venv $VENV_PATH
   - source $VENV_PATH/bin/activate
-  # Upgrade pip and clear cache to avoid old packages
+  # Upgrade pip
   - python -m pip install --upgrade pip
-  - pip cache purge
 
 setup:
   stage: setup
   script:
-    # Explicitly remove any conflicting packages first
-    - pip uninstall -y Flask Werkzeug || true
-    # Install exact versions that are 100% compatible
-    - pip install "Flask==1.1.2" "Werkzeug==1.0.1"
-    # Optionally install others (safe)
-    - pip install -r requirements.txt || true
-    - pip show Flask
-    - pip show Werkzeug
+    # Install compatible Flask and Werkzeug
+    - pip install Flask==1.1.4 Werkzeug==1.0.1
+    # If you have other dependencies, add them here or use requirements.txt
   artifacts:
     paths:
       - $VENV_PATH/
-    expire_in: 1 hour
 
 test:
   stage: test
-  dependencies:
-    - setup
   script:
     - source $VENV_PATH/bin/activate
-    - pip show Flask
-    - pip show Werkzeug
-    - make test  # or pytest if preferred
+    - make test  # Or your test command, e.g., pytest
