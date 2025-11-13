@@ -2,12 +2,9 @@
 stages:
   - setup
   - test
-  - build_image
 
 variables:
   VENV_PATH: ".venv"
-  IMAGE_NAME: "sureshangari/sureshdemo"
-  IMAGE_TAG: "python-app-1.0"
 
 image: python:3.9-slim-bookworm
 
@@ -20,40 +17,15 @@ before_script:
 setup:
   stage: setup
   script:
-    # Force reinstall Flask + compatible Werkzeug
-    - pip uninstall -y Flask Werkzeug || true
-    - pip install Flask==1.1.2 Werkzeug==1.0.1
-    - pip show Flask
-    - pip show Werkzeug
+    - source $VENV_PATH/bin/activate
+    - pip install -r requirements.txt
+    - python -c "import flask, werkzeug, jinja2; print('✅ Flask:', flask.__version__, '| Werkzeug:', werkzeug.__version__, '| Jinja2:', jinja2.__version__)"
   artifacts:
     paths:
       - $VENV_PATH/
-    expire_in: 1 hour
 
 test:
   stage: test
-  dependencies:
-    - setup
   script:
     - source $VENV_PATH/bin/activate
-    - pip show Flask
-    - pip show Werkzeug
-    - python -c "import flask; import werkzeug; print('✅ Flask:', flask.__version__, 'Werkzeug:', werkzeug.__version__)"
-    - make test || pytest || echo "No tests found"
-
-build_image:
-  stage: build_image
-  image: docker:27.3.1-cli
-  services:
-    - docker:27.3.1-dind
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-  before_script:
-    - echo "Logging in to Docker Hub..."
-    - docker login -u "$REGISTRY_USER" -p "$REGISTRY_PASS"
-  script:
-    - echo "Building image..."
-    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - echo "Pushing image to Docker Hub..."
-    - docker push $IMAGE_NAME:$IMAGE_TAG
-    
+    - make test  # or pytest
