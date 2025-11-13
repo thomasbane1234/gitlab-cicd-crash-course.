@@ -5,27 +5,42 @@ stages:
 
 variables:
   VENV_PATH: ".venv"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
 image: python:3.9-slim-bookworm
 
 before_script:
+  # Install system dependencies
   - apt-get update && apt-get install -y python3-venv make git
+  # Create virtual environment if it doesn't exist
   - python3 -m venv $VENV_PATH
+  # Activate virtual environment
   - source $VENV_PATH/bin/activate
-  - python -m pip install --upgrade pip
+  # Upgrade pip
+  - pip install --upgrade pip
+  # Verify current directory and files (for debugging)
+  - echo "Current directory: $(pwd)"
+  - ls -la
 
 setup:
   stage: setup
   script:
+    # Activate virtual environment
     - source $VENV_PATH/bin/activate
-    - pip install -r requirements.txt
+    # Install dependencies
+    - if [ -f requirements.txt ]; then pip install -r requirements.txt; else echo "requirements.txt not found"; exit 1; fi
+    # Verify installation
     - python -c "import flask, werkzeug, jinja2; print('✅ Flask:', flask.__version__, '| Werkzeug:', werkzeug.__version__, '| Jinja2:', jinja2.__version__)"
   artifacts:
     paths:
       - $VENV_PATH/
+      - .cache/pip/
+    expire_in: 1 hour
 
 test:
   stage: test
+  dependencies:
+    - setup
   script:
     - source $VENV_PATH/bin/activate
     - make test  # or pytest
