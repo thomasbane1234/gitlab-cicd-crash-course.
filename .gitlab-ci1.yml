@@ -1,0 +1,37 @@
+image: python:3.9-slim-bookworm
+
+# Enable caching of dependencies between pipeline runs
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .venv/
+    - ~/.cache/pip/
+
+# Define stages (you can add build/deploy later)
+stages:
+  - test
+
+# Job definition
+test:
+  stage: test
+  before_script:
+    # Update packages and install tools
+    - apt-get update && apt-get install -y make git
+    # Set up a virtual environment for isolation
+    - python -m venv .venv
+    - . .venv/bin/activate
+    # Upgrade pip and install dependencies
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    # Run your tests
+    - make test
+  # Ensure artifacts are kept (optional, useful for logs/test reports)
+  artifacts:
+    when: always
+    paths:
+      - test-reports/
+      - .venv/
+  # Tag for default GitLab runner (optional)
+  tags:
+    - docker
