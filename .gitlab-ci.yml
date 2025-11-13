@@ -49,7 +49,7 @@ build_image:
     DOCKER_TLS_CERTDIR: "/certs"
   before_script:
     - echo "Logging in to Docker Hub..."
-    - docker login -u "$REGISTRY_USER" -p "$REGISTRY_PASS"
+    - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin
   script:
     - echo "Building image..."
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
