@@ -13,9 +13,9 @@ variables:
 image: python:3.9-slim-bookworm
 
 before_script:
-  # Install OS dependencies for venv, make, git
+  # Install dependencies for venv and build tools
   - apt-get update && apt-get install -y python3-venv make git
-  # Create virtual environment
+  # Create a virtual environment
   - python3 -m venv $VENV_PATH
   - source $VENV_PATH/bin/activate
   # Upgrade pip
@@ -24,17 +24,26 @@ before_script:
 setup:
   stage: setup
   script:
-    # Install compatible Flask and Werkzeug versions
+    # Install Flask + Werkzeug compatible versions
     - pip install Flask==1.1.4 Werkzeug==1.0.1
+    # Install other dependencies if needed
+    - pip install -r requirements.txt || true
+    - pip show Flask
+    - pip show Werkzeug
   artifacts:
     paths:
       - $VENV_PATH/
+    expire_in: 1 hour
 
 test:
   stage: test
+  dependencies:
+    - setup
   script:
     - source $VENV_PATH/bin/activate
-    - make test  # or pytest, depending on your setup
+    - pip show Flask
+    - pip show Werkzeug
+    - make test  # or pytest if you prefer
 
 build_image:
   stage: build
