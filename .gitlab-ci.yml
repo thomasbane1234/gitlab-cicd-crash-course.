@@ -48,4 +48,5 @@ build_image:
     - docker build -t sureshangari/sureshdemo:python-app-1.0
     
     - docker push ureshangari/sureshdemo:python-app-1.0
+    
 
