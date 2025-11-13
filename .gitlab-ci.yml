@@ -50,8 +50,8 @@ build_image:
   before_script:
     - echo "🔹 Checking Docker login variables..."
     # Fail early if variables are missing
-    - '[ -z "$REGISTRY_USER" ] && echo "ERROR: REGISTRY_USER is empty" && exit 1 || echo "REGISTRY_USER set"'
-    - '[ -z "$REGISTRY_PASS" ] && echo "ERROR: REGISTRY_PASS is empty" && exit 1 || echo "REGISTRY_PASS set"'
+    - '[ -z "$REGISTRY_USER" ] && echo "ERROR: REGISTRY_USER is empty. Set it in CI/CD variables." && exit 1 || echo "REGISTRY_USER set: $REGISTRY_USER"'
+    - '[ -z "$REGISTRY_PASS" ] && echo "ERROR: REGISTRY_PASS is empty. Set it in CI/CD variables." && exit 1 || echo "REGISTRY_PASS is set"'
     - echo "Logging in to Docker Hub..."
     - echo "$REGISTRY_PASS" | docker login docker.io -u "$REGISTRY_USER" --password-stdin
   script:
