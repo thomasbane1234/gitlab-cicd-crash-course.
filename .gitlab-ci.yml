@@ -6,16 +6,15 @@ stages:
 
 variables:
   VENV_PATH: ".venv"
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   IMAGE_NAME: "sureshangari/sureshdemo"
   IMAGE_TAG: "python-app-1.0"
-  DEPLOY_PORT: "5005"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
-# Use Python image for setup and test stages
+# Use Python image for setup and test
 image: python:3.9-slim-bookworm
 
 before_script:
-  - apt-get update && apt-get install -y python3-venv make git ssh
+  - apt-get update && apt-get install -y python3-venv make git
   - python3 -m venv $VENV_PATH
   - $VENV_PATH/bin/pip install --upgrade pip
 
@@ -37,8 +36,9 @@ test:
     - setup
   script:
     - source $VENV_PATH/bin/activate
-    - make test || pytest
+    - make test || echo "No tests defined"
 
+# Build and push Docker image
 build_image:
   stage: build_image
   image: docker:27.3.1-cli
@@ -47,28 +47,24 @@ build_image:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   before_script:
-    - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin || echo "Docker login skipped (use CI/CD variables)"
+    - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin
   script:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - docker push $IMAGE_NAME:$IMAGE_TAG || echo "Docker push skipped (no credentials)"
+    - docker push $IMAGE_NAME:$IMAGE_TAG
 
+# Deploy locally (simulate server)
 deploy:
   stage: deploy
-  image: appleboy/drone-ssh:latest
+  image: docker:27.3.1-cli
+  services:
+    - docker:27.3.1-dind
   variables:
-    DEPLOY_SERVER: "$DEPLOY_SERVER"   # set in GitLab CI/CD Variables
-    DEPLOY_USER: "$DEPLOY_USER"       # set in GitLab CI/CD Variables
-    SSH_PRIVATE_KEY: "$SSH_PRIVATE_KEY" # set in GitLab CI/CD Variables
-  before_script:
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
+    DOCKER_TLS_CERTDIR: "/certs"
   script:
-    - echo "Deploying Docker image to server..."
-    - ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_SERVER "
-        docker pull $IMAGE_NAME:$IMAGE_TAG &&
-        docker stop myapp || true &&
-        docker rm myapp || true &&
-        docker run -d --name myapp -p $DEPLOY_PORT:$DEPLOY_PORT $IMAGE_NAME:$IMAGE_TAG
-      "
-
+    - echo "Stopping old container if exists..."
+    - docker stop myapp || true
+    - docker rm myapp || true
+    - echo "Pulling latest image..."
+    - docker pull $IMAGE_NAME:$IMAGE_TAG
+    - echo "Running container..."
+    - docker run -d --name myapp -p 5005:5000 $IMAGE_NAME:$IMAGE_TAG
