@@ -10,8 +10,7 @@ variables:
   IMAGE_NAME: "sureshangari/sureshdemo"
   IMAGE_TAG: "python-app-1.0"
 
-# No Docker image needed — run directly on Windows
-# The runner will use your local environment (Windows shell)
+# Use your Windows runner
 default:
   tags:
     - local
@@ -19,14 +18,13 @@ default:
 setup:
   stage: setup
   script:
-    - python -m venv %VENV_PATH%
-    - call %VENV_PATH%\Scripts\activate
-    - pip install --upgrade pip
-    - pip install -r src/requirements.txt
-    - python -c "import flask, werkzeug, jinja2; print('✅ Flask:', flask.__version__, '| Werkzeug:', werkzeug.__version__, '| Jinja2:', jinja2.__version__)"
+    - cmd.exe /c "python -m venv %VENV_PATH%"
+    - cmd.exe /c "call %VENV_PATH%\Scripts\activate && pip install --upgrade pip"
+    - cmd.exe /c "call %VENV_PATH%\Scripts\activate && pip install -r src/requirements.txt"
+    - cmd.exe /c "call %VENV_PATH%\Scripts\activate && python -c \"import flask, werkzeug, jinja2; print('✅ Flask:', flask.__version__, '| Werkzeug:', werkzeug.__version__, '| Jinja2:', jinja2.__version__)\""
   artifacts:
     paths:
-      - %VENV_PATH%/
+      - .venv/
       - .cache/pip/
     expire_in: 1 hour
 
@@ -35,19 +33,18 @@ test:
   dependencies:
     - setup
   script:
-    - call %VENV_PATH%\Scripts\activate
-    - make test   # or pytest
+    - cmd.exe /c "call %VENV_PATH%\Scripts\activate && make test"
 
 build_image:
   stage: build_image
   script:
-    - docker build -t %IMAGE_NAME%:%IMAGE_TAG% .
-    - docker image ls
+    - cmd.exe /c "docker build -t %IMAGE_NAME%:%IMAGE_TAG% ."
+    - cmd.exe /c "docker image ls"
 
 deploy:
   stage: deploy
   script:
-    - docker stop sureshd-demo || echo "No container running"
-    - docker rm sureshd-demo || echo "No container to remove"
-    - docker run -d -p 5005:5005 --name sureshd-demo --restart unless-stopped %IMAGE_NAME%:%IMAGE_TAG%
-    - docker ps
+    - cmd.exe /c "docker stop sureshd-demo || echo No container running"
+    - cmd.exe /c "docker rm sureshd-demo || echo No container to remove"
+    - cmd.exe /c "docker run -d -p 5005:5005 --name sureshd-demo --restart unless-stopped %IMAGE_NAME%:%IMAGE_TAG%"
+    - cmd.exe /c "docker ps"
