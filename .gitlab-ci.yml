@@ -10,7 +10,7 @@ variables:
   IMAGE_TAG: "python-app-1.0"
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
-# Global Python environment for setup & test stages
+# Python environment for setup & test
 image: python:3.9-slim-bookworm
 
 before_script:
@@ -47,12 +47,13 @@ build_image:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   before_script:
+    - echo "Logging in to Docker Hub..."
     - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin
   script:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker push $IMAGE_NAME:$IMAGE_TAG
 
-# Deploy Docker container (no Python or apt-get)
+# Deploy Docker container (handles private images)
 deploy:
   stage: deploy
   image: docker:27.3.1-cli
@@ -60,7 +61,9 @@ deploy:
     - docker:27.3.1-dind
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
-  before_script: []   # <-- override global before_script
+  before_script:
+    - echo "Logging in to Docker Hub..."
+    - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin
   script:
     - echo "Stopping old container if exists..."
     - docker stop myapp || true
