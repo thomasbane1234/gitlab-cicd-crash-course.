@@ -71,3 +71,4 @@ deploy:
         docker rm myapp || true &&
         docker run -d --name myapp -p $DEPLOY_PORT:$DEPLOY_PORT $IMAGE_NAME:$IMAGE_TAG
       "
+
