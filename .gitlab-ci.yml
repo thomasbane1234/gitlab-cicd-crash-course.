@@ -13,6 +13,7 @@ variables:
 image: python:3.9-slim-bookworm
 
 before_script:
+  - apt-get update && apt-get install -y python3-venv make git
   - python3 -m venv $VENV_PATH
   - $VENV_PATH/bin/pip install --upgrade pip
 
@@ -45,4 +46,7 @@ build_image:
 deploy:
   stage: deploy
   script:
-    - docker st
+    - docker stop sureshd-demo || echo "No container running"
+    - docker rm sureshd-demo || echo "No container to remove"
+    - docker run -d -p 5005:5005 --name sureshd-demo --restart unless-stopped $IMAGE_NAME:$IMAGE_TAG
+    - docker ps
