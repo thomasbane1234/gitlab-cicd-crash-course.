@@ -10,6 +10,7 @@ variables:
   IMAGE_TAG: "python-app-1.0"
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
+# Python environment for setup & test
 image: python:3.9-slim-bookworm
 
 before_script:
@@ -37,6 +38,7 @@ test:
     - source $VENV_PATH/bin/activate
     - make test || echo "No tests defined"
 
+# Build and push Docker image
 build_image:
   stage: build_image
   image: docker:27.3.1-cli
@@ -50,6 +52,7 @@ build_image:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker push $IMAGE_NAME:$IMAGE_TAG
 
+# Deploy Docker container (no Python or apt-get)
 deploy:
   stage: deploy
   image: docker:27.3.1-cli
